@@ -184,7 +184,23 @@ footer .footer-copy {
   padding-top: 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.18);
   font-size: 0.85rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 24px;
 }
+/* "A Hargreaves Utility Group company" with the group's emblem */
+footer .group-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+footer .group-link img { width: 44px; height: 44px; border-radius: 8px; }
+footer .group-link:hover span, footer .group-link:focus-visible span { text-decoration: underline; }
 @media (max-width: 760px) { footer .footer-grid { grid-template-columns: 1fr; } }
 
 /* Accreditation logos: white tiles so the logos' own white backgrounds blend in */

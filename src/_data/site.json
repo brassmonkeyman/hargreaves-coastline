@@ -7,6 +7,12 @@
   "address": ["Enterprise House, Ocean Village", "Southampton, SO14 3XB"],
   "year": 2026,
 
+  "group": {
+    "text": "A Hargreaves Utility Group company",
+    "url": "https://hargreavesutilitygroup.co.uk/",
+    "logo": "images/hargreaves-utility-group.webp"
+  },
+
   "nav": [
     { "key": "home", "title": "Home", "url": "index.html" },
     { "key": "thermal", "title": "Thermal Imaging", "url": "thermal-imaging.html" },
