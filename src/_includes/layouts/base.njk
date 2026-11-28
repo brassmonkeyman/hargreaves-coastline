@@ -65,7 +65,13 @@
 {%- endfor %}
     </ul>
   </div>
-  <div class="container footer-copy">&copy; {{ site.year }} {{ site.name }}</div>
+  <div class="container footer-copy">
+    <span>&copy; {{ site.year }} {{ site.name }}</span>
+    <a class="group-link" href="{{ site.group.url }}">
+      <img src="{{ site.group.logo }}" alt="" width="44" height="44" loading="lazy">
+      <span>{{ site.group.text }}</span>
+    </a>
+  </div>
 </footer>
 
 <script src="menu.js" defer></script>
