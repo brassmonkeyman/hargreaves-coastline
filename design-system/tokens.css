@@ -1,0 +1,48 @@
+/* Coastline Safety Services - generated from tokens.json. Edit tokens.json, not this file. */
+:root {
+  /* color */
+  --charcoal: #494f58;
+  --teal: #01a1ab;
+  --teal-dark: #087f88;
+  --aqua: #86d9dc;
+  --surface: #ffffff;
+  --surface-soft: #f3f6f8;
+  --surface-header: #fefefe;
+  --ink: #1d2a33;
+  --ink-muted: #5b6b77;
+  --line: #e1e8ee;
+  --line-input: #c8d3db;
+  --footer: #363b43;
+  --on-dark: #ffffff;
+  --on-dark-muted: #dfe7ec;
+  --on-dark-soft: #c9d7e0;
+  --on-hero: #e3eef4;
+  --success-bg: #e6f4ea;
+  --success-ink: #1e5631;
+  --success-line: #a8d5b5;
+  --error-bg: #fdecea;
+  --error-ink: #8a1c14;
+  --error-line: #f1b0aa;
+  --required: #b3261e;
+  /* spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 40px;
+  --space-9: 80px;
+  --container: 1080px;
+  /* radius */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  /* shadow */
+  --shadow-header: 0 2px 8px rgba(11, 37, 69, 0.06);
+  --shadow-card: 0 2px 10px rgba(11, 37, 69, 0.08);
+  --shadow-menu: 0 12px 24px rgba(11, 37, 69, 0.18);
+  --shadow-photo: 0 8px 28px rgba(0, 0, 0, 0.28);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}

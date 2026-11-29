@@ -17,6 +17,7 @@ on:
     paths-ignore:
       - "README.md"
       - "docs/**"
+      - "design-system/**"
       - ".github/pull_request_template.md"
   workflow_dispatch:
     inputs:
