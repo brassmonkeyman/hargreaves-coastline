@@ -42,6 +42,7 @@ Everything that makes up the site is in `src/`. The built site goes to `_site/`
 | `src/images/` | Logo, photos and accreditation logos |
 | `src/favicon.ico`, `src/icon-*.png`, `src/apple-touch-icon.png` | Browser tab and home-screen icons, made from the logo's emblem |
 | `eleventy.config.js` | Build settings |
+| `design-system/` | **Design system**: brand book, design tokens, component styles and previews. Not published; open `design-system/index.html` to browse it |
 
 ### Common edits
 

@@ -1,0 +1,54 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en-GB">
+<head>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<meta charset="utf-8">
+<title>Coastline Safety Services</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--surface); color:var(--ink); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; width:960px; height:288px; overflow:hidden; }
+  .band { position:absolute; top:0; left:0; width:960px; height:112px; }
+  .band svg { display:block; width:960px; height:112px; }
+  .deep { fill:var(--charcoal); }
+  .brand { fill:var(--teal); }
+  .light { fill:var(--aqua); }
+  .dark { fill:var(--teal-dark); }
+  .blk { rx:var(--radius-lg); }
+  .wave { fill:none; stroke-width:8; stroke-linecap:round; }
+  .wave.w1 { stroke:var(--aqua); }
+  .wave.w2 { stroke:var(--teal); }
+  .wave.w3 { stroke:var(--surface-soft); }
+  .words { position:absolute; left:var(--space-6); right:var(--space-6); bottom:var(--space-6); }
+  .name { margin:0; font-size:60px; line-height:.95; font-weight:700; letter-spacing:-.01em; color:var(--charcoal); white-space:nowrap; }
+  .tag { margin:var(--space-3) 0 0 2px; font-size:14px; line-height:20px; color:var(--ink-muted); max-width:440px; }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="band" aria-hidden="true">
+<svg viewBox="0 0 960 112" width="960" height="112">
+<!--
+  blocks      charcoal 440x128 bled off the top-left (the logo's ink, the biggest) · teal 232x128 · aqua 112x128 · teal-dark 168x128 bled off the right edge — 112px band, ≈ a third of 960x288
+  arrangement a strip of unequal horizontal bands, like a coastline horizon, gutters space-4 (16px)
+  pattern     a literal motif, the logo's waves: "the charcoal C with three teal waves" → three wave strokes (aqua, teal, surface-soft) across the charcoal block, stroke space-2 (8px)
+  scales      gutters space-4; wave stroke space-2; wave pitch space-5; corners radius-lg
+-->
+<rect class="deep blk" x="-16" y="-16" width="440" height="128" rx="10"/>
+<rect class="brand blk" x="440" y="-16" width="232" height="128" rx="10"/>
+<rect class="light blk" x="688" y="-16" width="112" height="128" rx="10"/>
+<rect class="dark blk" x="816" y="-16" width="168" height="128" rx="10"/>
+<path class="wave w1" d="M40 44 Q 110 20 180 44 T 320 44"/>
+<path class="wave w2" d="M64 64 Q 144 36 224 64 T 384 64"/>
+<path class="wave w3" d="M40 84 Q 136 56 232 84 T 400 84"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Coastline Safety Services</h1>
+<p class="tag">Thermal imaging and lightning conductor testing, from Southampton.</p>
+</div>
+</div>
+</body>
+</html>
