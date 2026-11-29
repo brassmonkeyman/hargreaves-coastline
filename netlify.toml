@@ -1,0 +1,12 @@
+# Netlify: builds a preview of every pull request and posts its link on the PR.
+# The live site is still published by GitHub Actions (.github/workflows/deploy.yml);
+# Netlify is only for previewing changes before they are merged.
+[build]
+  command = "npx @11ty/eleventy"
+  publish = "_site"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# contact.php cannot run on Netlify (no PHP), so the enquiry form on a preview
+# shows its "could not be sent" message. That is expected.
