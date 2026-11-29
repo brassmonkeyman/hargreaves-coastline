@@ -191,12 +191,14 @@ footer .footer-copy {
   gap: 14px 24px;
 }
 /* "A Hargreaves Utility Group company" with the group's emblem */
-footer .group-link {
+footer.site .group-link {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #fff;
-  font-weight: 600;
+  color: #dfe7ec;
+  font-style: italic;
+  font-weight: 300;
+  letter-spacing: 0.02em;
   text-decoration: none;
 }
 footer .group-link img { width: 44px; height: 44px; border-radius: 8px; }
