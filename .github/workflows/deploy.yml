@@ -77,19 +77,51 @@ jobs:
           name: site
           path: _site/
 
-      - name: Check the server settings exist
+      # Read the FTP secrets, tidy them and check them, so a typo gives a clear
+      # message instead of a cryptic one later. The values are never printed.
+      #   - spaces and line breaks pasted in by accident are removed
+      #   - an ftp:// or ftps:// prefix, or a trailing slash, is removed from FTP_SERVER
+      #   - if FTP_SERVER starts with "ftp." and that name does not exist but the
+      #     domain without it does, the domain is used (GoDaddy has no ftp. names)
+      # The tidied values are passed to the later steps as FTP_HOST, FTP_USER, FTP_PASS.
+      - name: Check the server settings
         id: config
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
-          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$FTP_PASSWORD" ]; then
+          trim() { local v="$1"; v="${v#"${v%%[![:space:]]*}"}"; v="${v%"${v##*[![:space:]]}"}"; printf '%s' "$v"; }
+          server=$(trim "$FTP_SERVER"); user=$(trim "$FTP_USERNAME"); pass=$(trim "$FTP_PASSWORD")
+          server="${server#ftp://}"; server="${server#ftps://}"; server="${server%%/*}"
+          if [ -z "$server" ] || [ -z "$user" ] || [ -z "$pass" ]; then
             echo "configured=false" >> "$GITHUB_OUTPUT"
             echo "::notice::Server settings (FTP_SERVER, FTP_USERNAME, FTP_PASSWORD) are not set, so nothing was uploaded. See docs/deploy.md."
-          else
-            echo "configured=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          for v in "$server" "$user" "$pass"; do echo "::add-mask::$v"; done
+          [ "$server" != "$FTP_SERVER" ] && echo "::notice::FTP_SERVER had spaces, a line break, ftp:// or a trailing slash. They were removed for this run; fix the secret when convenient."
+          [ "$user" != "$FTP_USERNAME" ] && echo "::notice::FTP_USERNAME had spaces or a line break around it. They were removed for this run; fix the secret when convenient."
+          [ "$pass" != "$FTP_PASSWORD" ] && echo "::notice::FTP_PASSWORD had spaces or a line break around it. They were removed for this run; fix the secret when convenient."
+          if ! getent hosts "$server" > /dev/null; then
+            bare="${server#ftp.}"
+            if [ "$bare" != "$server" ] && getent hosts "$bare" > /dev/null; then
+              echo "::add-mask::$bare"
+              echo "::notice::FTP_SERVER starts with \"ftp.\", which does not exist for this domain, so the domain without it was used. Remove \"ftp.\" from the secret when convenient."
+              server="$bare"
+            else
+              echo "::error::FTP_SERVER is not a server name that exists. It should be the bare domain, for example example.co.uk, with nothing in front (see docs/deploy.md). Nothing was uploaded."
+              exit 1
+            fi
+          fi
+          {
+            echo "FTP_HOST=$server"
+            echo "FTP_USER=$user"
+            echo "FTP_PASS<<FTP_PASS_END_7f3a"
+            echo "$pass"
+            echo "FTP_PASS_END_7f3a"
+          } >> "$GITHUB_ENV"
+          echo "configured=true" >> "$GITHUB_OUTPUT"
 
       - name: Get the .htaccess merge script
         if: steps.config.outputs.configured == 'true'
@@ -106,9 +138,6 @@ jobs:
       - name: Add HTTPS rules to the server's .htaccess
         if: steps.config.outputs.configured == 'true'
         env:
-          FTP_SERVER: ${{ secrets.FTP_SERVER }}
-          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR || './' }}
           FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL || 'ftps' }}
           # The FTP server's certificate is GoDaddy's shared-server certificate
@@ -120,20 +149,27 @@ jobs:
         run: |
           dir="${FTP_SERVER_DIR#./}"
           if [ "$FTP_PROTOCOL" = "ftp" ]; then
-            url="ftp://$FTP_SERVER/${dir}.htaccess"; opts=()
+            url="ftp://$FTP_HOST/${dir}.htaccess"; opts=()
           else
             url="ftp://$FTP_TLS_NAME/${dir}.htaccess"
-            opts=(--ssl-reqd --connect-to "$FTP_TLS_NAME:21:$FTP_SERVER:21")
+            opts=(--ssl-reqd --connect-to "$FTP_TLS_NAME:21:$FTP_HOST:21")
           fi
           set +e
-          curl --silent --show-error "${opts[@]}" --user "$FTP_USERNAME:$FTP_PASSWORD" "$url" -o existing.htaccess
+          curl --silent --show-error "${opts[@]}" --user "$FTP_USER:$FTP_PASS" "$url" -o existing.htaccess
           code=$?
           set -e
           if [ "$code" -eq 78 ]; then
             : > existing.htaccess
             echo "The server has no .htaccess yet."
           elif [ "$code" -ne 0 ]; then
-            echo "::error::Could not read the server's .htaccess (curl exit code $code), so nothing was uploaded."
+            case "$code" in
+              67) why="The server refused the login (FTP 530): FTP_USERNAME or FTP_PASSWORD is wrong. The username is the full name@domain form shown under Configure FTP Client in cPanel's FTP Accounts." ;;
+              6)  why="The server name could not be found. Check FTP_SERVER." ;;
+              7|28) why="Could not connect to the FTP server. It may be down, or blocking connections after repeated failed logins; try again in 10 minutes." ;;
+              60) why="The FTP server's certificate did not match. If the host has moved the site, set the FTP_TLS_NAME variable (see docs/deploy.md)." ;;
+              *)  why="Could not read the server's .htaccess." ;;
+            esac
+            echo "::error::$why (curl exit code $code) Nothing was uploaded."
             exit 1
           fi
           python3 repo/.github/scripts/merge_htaccess.py existing.htaccess _site/.htaccess
@@ -143,9 +179,9 @@ jobs:
         if: steps.config.outputs.configured == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
+          server: ${{ env.FTP_HOST }}
+          username: ${{ env.FTP_USER }}
+          password: ${{ env.FTP_PASS }}
           protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
           local-dir: ./_site/
           server-dir: ${{ vars.FTP_SERVER_DIR || './' }}

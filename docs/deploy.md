@@ -28,12 +28,17 @@ Go to the repository, then **Settings, Secrets and variables, Actions**.
 
 | Name | Value |
 | --- | --- |
-| `FTP_SERVER` | The FTP host name from your hosting control panel, for example `ftp.example.co.uk` |
-| `FTP_USERNAME` | The FTP username |
+| `FTP_SERVER` | The website's own domain, for example `example.co.uk`, with nothing in front: no `ftp.` (GoDaddy has no `ftp.` names) and no `ftp://` |
+| `FTP_USERNAME` | The FTP username in full, as cPanel shows it under **FTP Accounts, Configure FTP Client**: usually `name@example.co.uk` |
 | `FTP_PASSWORD` | The FTP password |
 
 Create a dedicated FTP account for this if your host allows it (in cPanel: **FTP
 Accounts**), limited to the website folder, rather than using your main login.
+Its **Directory** must be the domain's **Document Root** (cPanel, **Domains**),
+so uploads land in the folder the website is served from.
+
+Paste each value with no space or line break around it. The deploy removes stray
+spaces and an `ftp://` or `ftp.` prefix if it finds them, and says so in its log.
 
 ### Variables (tab "Variables", New repository variable) - optional
 
@@ -90,7 +95,21 @@ new certificate.
 
 ## If something goes wrong
 
-- **Login failed:** check the secrets, and whether your host wants `ftp` rather than `ftps`.
-- **Files land in the wrong folder:** set `FTP_SERVER_DIR`.
+The deploy log (open the run in the **Actions** tab) says what went wrong. Nothing is
+uploaded when any of these happen.
+
+- **"FTP_SERVER is not a server name that exists":** set `FTP_SERVER` to the bare
+  domain, for example `example.co.uk`.
+- **"The server refused the login (FTP 530)":** `FTP_USERNAME` or `FTP_PASSWORD` is
+  wrong. Copy the username from cPanel's **Configure FTP Client**. If unsure of the
+  password, change it in cPanel and then update the secret in GitHub too: the
+  secrets list shows when each was last updated.
+- **"Could not connect":** the server may be blocking connections after several
+  failed logins. Wait about 10 minutes and run it again.
+- **The dry run finds an empty `.htaccess` on a site that runs WordPress:** the FTP
+  account points at the wrong folder. Change its **Directory** in cPanel to the
+  domain's **Document Root**, then run the dry run again.
+- **Files land in the wrong folder:** fix the FTP account's directory, or set `FTP_SERVER_DIR`.
+- **Certificate error:** see the HTTPS section above (`FTP_TLS_NAME`).
 - **Need to undo a change:** revert the pull request on GitHub (it creates a new pull
   request); merging that redeploys the previous version.
